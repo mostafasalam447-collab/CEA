@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Bank - 200 Qs</title>
+    <style>
+        :root { --primary: #004a7c; --secondary: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f4f7f6; --white: #ffffff; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; }
+        .header-stats { position: sticky; top: 0; z-index: 1000; background: var(--bg); width: 100%; display: flex; justify-content: center; padding: 10px 0; border-bottom: 2px solid #ddd; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 700px; }
+        .stat-card { background: var(--white); padding: 8px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .stat-value { display: block; font-size: 1rem; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 0.65rem; color: #666; }
+        .translate-all-btn { background: var(--success); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; margin: 15px 0; font-weight: bold; font-size: 1rem; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); transition: 0.3s; }
+        .translate-all-btn:hover { transform: scale(1.05); background: #219150; }
+        .questions-container { width: 100%; max-width: 700px; }
+        .quiz-card { background: var(--white); padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); position: relative; margin-bottom: 25px; border: 1px solid #eee; }
+        .q-number-badge { position: absolute; top: 10px; left: 10px; background: var(--secondary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; }
+        .q-box { text-align: left; direction: ltr; margin-bottom: 15px; padding-left: 20px; }
+        .question-en { display: block; font-size: 1.2rem; color: var(--primary); font-weight: 700; line-height: 1.4; }
+        .question-ar { display: block; font-size: 0.85rem; color: #7f8c8d; margin-top: 5px; font-weight: 500; min-height: 1rem; }
+        .options-list { display: flex; flex-direction: column; gap: 10px; text-align: left; direction: ltr; }
+        .option-btn { background: var(--white); border: 1px solid #ddd; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .opt-en { display: block; font-size: 1rem; font-weight: 600; color: #333; }
+        .opt-ar { display: block; font-size: 0.75rem; color: #95a5a6; margin-top: 2px; }
+        .correct { background-color: #d4edda !important; border-color: var(--success) !important; }
+        .wrong { background-color: #f8d7da !important; border-color: var(--danger) !important; }
+        .option-btn:disabled { cursor: default; }
+    </style>
+</head>
+<body>
+
+    <div class="header-stats">
+        <div class="stats-grid">
+            <div class="stat-card"><span class="stat-value" id="total-qs">0</span><span class="stat-label">الإجمالي</span></div>
+            <div class="stat-card"><span class="stat-value" id="stat-answered">0</span><span class="stat-label">أجبت</span></div>
+            <div class="stat-card"><span class="stat-value" id="stat-correct" style="color: var(--success);">0</span><span class="stat-label">صحيحة</span></div>
+            <div class="stat-card"><span class="stat-value" id="stat-percent">0%</span><span class="stat-label">النجاح</span></div>
+        </div>
+    </div>
+
+    <button class="translate-all-btn" onclick="translateAll()">ترجمة الأسئلة للعربية (تلقائي)</button>
+
+    <div class="questions-container" id="main-container"></div>
+
+<script>
+const mcq = [
+    { q: "As regards communication, barriers of messages include which of the following?", o: ["Easy messages", "Relevant messages", "Unclear messages", "Complete messages"], c: 2 },
+    { q: "Which of the following is the definition of motivation?", o: ["It is internal force that initiates and directs the individual to act in a certain manner to satisfy needs", "It is external force", "Both 1 and 4", "Motivation starts with need, vision, dream"], c: 2 }, 
+    { q: "As regards the role of the teacher, which of the following is not correct?", o: ["Planner", "clarifier", "Stimulator", "volunteer"], c: 3 },
+    { q: "Group approach method of education includes which of the following?", o: ["Television", "Home visit", "Lecture", "Internet"], c: 2 },
+    { q: "As regards, Importance of motivation which of the following is not correct?", o: ["Activate behavior", "Give direction", "Increase productivity", "Passive participation"], c: 3 },
+    { q: "Which is correct for essentials of communication?", o: ["Do not react instantaly and mutter in angers", "Go to the conclusion", "Interrupt the speaker", "Use medical terminology difficult to be understanded"], c: 0 },
+    { q: "Which of the following is considered correct for verbal communication?", o: ["Need words to express emotions", "Active listening", "Direct questioning", "All of the above"], c: 3 },
+    { q: "Which of the following is the characteristic of nonverbal communication?", o: ["Easy communication", "More reliable than verbal communication", "Do not need observation", "Cannot be use with deaf and mute persons"], c: 1 },
+    { q: "Which is correct for an effective verbal communicator?", o: ["Encourages empathically", "Depend on eye contact", "Depend on facial expression", "Depend on body language"], c: 0 },
+    { q: "Which of the following are levels of communication?", o: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"], c: 3 },
+    { q: "Which of the following are correct for nonverbal communication?", o: ["Use body language", "facial expression, eye contact and touch appearance", "cannot use words", "All the above"], c: 3 },
+    { q: "Risk factors that cause health education problem include:", o: ["Good staff training", "Spend time to interact properly with clients", "Good interest in the subject", "Lake staff training"], c: 3 },
+    { q: "Group approach of health education include which of the following?", o: ["Internet", "lectures, workshop and conference", "Home visit", "Television"], c: 1 },
+    { q: "Which of the following are the advantages of group teaching?", o: ["Include small group only", "Economic and give positive attituded development", "High cost", "Lack of shearing between learners"], c: 1 },
+    { q: "As regards, importance of motivation which of the following is not correct?", o: ["Intrinsic force", "Give direction", "Increase productivity", "Extrensic force"], c: 3 },
+    { q: "....... defined as two way process involving passing messages to and from between sender and receiver?", o: ["Motivation", "Communication", "Health education code of ethics", "Learning"], c: 1 },
+    { q: "Which of the following is considered correct for nonverbal communication?", o: ["Need words to express emotions", "Need observation and understanding", "Direct questioning", "Need voice"], c: 1 },
+    { q: "Which of the following is the characteristic of nonverbal communication?", o: ["Easy communication", "Non reliable than verbal communication", "Do not need observation", "Use body language"], c: 3 },
+    { q: "Which is correct for an effective verbal communicator?", o: ["Direct clear questioning", "Depend on eye contact", "Depend on facial expression", "Depend on body language"], c: 0 },
+    { q: "Which of the following is a type of communication?", o: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"], c: 3 },
+    { q: "Which of the following is not correct about the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "Non appropriate channel"], c: 3 },
+    { q: "An effective verbal communicator include:", o: ["clarifics, listen,aknowledges and repeats", "Relaxes", "Open up", "Eye contact"], c: 0 },
+    { q: "Which of the following are the types of communication?", o: ["Verbal only", "Nonverbal only", "Intermediate", "Verbal and nonverbal"], c: 3 },
+    { q: "Which of the following are correct for verbal communication?", o: ["Use body language", "Use words in communication", "facial expression, eye contact and touch appearance", "cannot use words"], c: 1 },
+    { q: "Which of the following is not the level of communication?", o: ["Downward communication", "Upwards communication", "Lateral communication", "Vertical communication"], c: 3 },
+    { q: "Which of the following are characters of a good sender message in communication?", o: ["Choose appropriate communication channel", "Be interested in the subjects", "Both 1 and 2", "Lack interest of subject"], c: 2 },
+    { q: "....... is the person to whom messages is directed.", o: ["Sender", "Receiver", "Channel", "Messages"], c: 1 },
+    { q: ".....is the final stage that the receiver reply o the sender according to understanding him to a particular topic", o: ["Sending", "Communication", "Feedback", "Receiving"], c: 2 },
+    { q: "As regards nonverbal communication advantages, which is correct?", o: ["Need words", "Do not need understanding or interpretation", "More reliable than verbal", "Need high voice"], c: 2 },
+    { q: "All the following are requirements of effective communication which of the following is not correct?", o: ["Clear, concise messages", "Relevant messages", "Meaningful messages", "Non relevant messages"], c: 3 },
+    { q: "Criteria of effective nonverbal communicator include which of the following?", o: ["Use clear voice", "Establish eye contact with appropriate facial expression", "Use words", "Use meaningful speech"], c: 1 },
+    { q: ".....is considered as a barrier of communication:", o: ["Proper channel", "Improper channel", "Good channel", "Relevant channel"], c: 1 },
+    { q: "Teaching is defined as.......", o: ["Interaction between teacher and learner to bring expected changes in behavior of learner", "Interaction between learners and clients", "Interaction between groups", "Interaction between clients"], c: 0 },
+    { q: "As regard rules of motivation which of the following is correct?", o: ["Do not finish what you start", "Do not socialize with other of similar interest", "Take risk and set a major goal", "Do not learn how to learn"], c: 2 },
+    { q: "Which of the following is not a barrier of communication?", o: ["Lack of interest", "Good language use", "Anxiety", "Impaired visual and auditory channel"], c: 1 },
+    { q: "Which of the following are considered_barriers of messages in communication?", o: ["Difficult and irrelevant messages", "Very easy messages", "clear messages", "Complete messages"], c: 0 },
+    { q: "For uncomfortable settings which of the following is correct?", o: ["Irrelevant in communication process", "Are not essentials for communication", "Are barriers of communication", "Receiver can hear and concentrate with the sender"], c: 2 },
+    { q: "As regards upwards communication which is true?", o: ["From below downward", "Nondirective", "Give information", "All the above"], c: 3 },
+    { q: "Which of the following is considered correct for the verbal communication?", o: ["Need open ended technique", "Close ended technique (=direct question)", "Open and close ended technique", "Not relevant to the end of conservation"], c: 1 }, 
+    { q: "Which of the following is correct for nonverbal communication?", o: ["Direct questioning", "Need words", "Person has less conscious control over his nonverbal behavior", "Person has good conscious control"], c: 2 },
+    { q: "Which of the following is the characteristic of nonverbal communication?", o: ["Need good observation", "More reliable than verbal communication", "Need interpretation", "All the above"], c: 3 },
+    { q: "Which of the following is the disadvantage of individual approach teaching?", o: ["High cost", "Economic", "positive attituded development", "low cost"], c: 0 },
+    { q: "Which of the following is correct for the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "All of the above"], c: 3 },
+    { q: "As regards communication, feedback should not be.", o: ["Absent feedback", "Relevant feedback", "Good feedback", "Complete direct feedback"], c: 0 },
+    { q: "Responsibility of sender is", o: ["Discourage his receivers", "Encourage the receivers", "Has no relation to his team", "Work alone"], c: 1 },
+    { q: "Which of the following is the definition of health education?", o: ["Combination of learning experience designed to facilitate voluntary action conductive to health", "It is un voluntary action", "It is not force", "Unhealthy behavior"], c: 0 },
+    { q: "As regard the role of the teacher which of the following is not correct?", o: ["Planner", "clarifier", "Stimulator", "Volunteer"], c: 3 },
+    { q: "As regard nonverbal communication represents?", o: ["90%", "80%", "70%", "10%"], c: 0 },
+    { q: "Which of the following is considered correct for verbal communication?", o: ["Need words to express emotions", "Active listening", "Direct questioning", "All of the above"], c: 3 },
+    { q: "Which of the following is the characteristic of nonverbal communication?", o: ["Easy communication", "NOT reliable than verbal communication", "Do not need observation", "Can be use with deaf and mute persons"], c: 3 },
+    { q: "Which is correct for an effective verbal communicator?", o: ["Encourages empathically", "Depend on eye contact", "Depend on facial expression", "Depend on body language"], c: 0 },
+    { q: "Which of the following is a level of communication?", o: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"], c: 3 },
+    { q: "Which of the following is correct about the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "All the above"], c: 3 },
+    { q: "Which of the following are correct for nonverbal communication?", o: ["Use body language", "facial expression", "eye contact", "All the above"], c: 3 },
+    { q: "Which of the following are considered methods of nonverbal communication?", o: ["Use high sounds", "Use clear words", "Use understanding words", "Use body language"], c: 3 },
+    { q: "Which of the following is considered true for verbal communication?", o: ["Use words", "Eye to eye contact", "Facial expression", "Touch"], c: 0 },
+    { q: "For nonverbal communication, method which is not correct?", o: ["More reliable", "Not reliable", "Touch receiver", "Eye to eye contact"], c: 1 },
+    { q: "An effective verbal communication include which of the following?", o: ["Clarifies listen acknowledges, and repeats", "Relax", "Open up", "Eye contact"], c: 0 },
+    { q: "Which of the following is the type of communication?", o: ["Verbal only", "Nonverbal only", "Intermediate", "Verbal and nonverbal communication"], c: 3 },
+    { q: "Which of the following is NOT the level of communication?", o: ["Downward communication", "Upwards communication", "Lateral communication", "Vertical communication"], c: 3 },
+    { q: ".......defined as two way process involving passing messages to and from between sender and receiver?", o: ["Motivation", "Communication", "Health education code of ethics", "Learning"], c: 1 },
+    { q: "Which of the following is not correct about the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "Non appropriate channel"], c: 3 },
+    { q: "....... refer to the way by which the message is sent.", o: ["Channel", "Feedback", "Message", "Conversation"], c: 0 },
+    { q: "Which of the following are character of good senders?", o: ["Know the subject well", "Be interested in the subject", "Know the audience member", "All of the above"], c: 3 },
+    { q: "Which of the following are correct for verbal communication?", o: ["Use touch", "Use words in communication", "facial expression", "use eye contact"], c: 1 },
+    { q: "Which of the following is true for downward communication?", o: ["From seniors to juniors", "Directive", "Give orders", "All the above"], c: 3 },
+    { q: "Effective communication needs messages to be?", o: ["Timely", "Meaningful", "Both 1 and 2", "Not suitable to the situation"], c: 2 },
+    { q: "The upwards communication is", o: ["From junior to senior", "From senior to junior", "Between students", "Directive"], c: 0 },
+    { q: ".....is the final stage that the receiver reply to the sender according to understanding him to a particular topic", o: ["Sending", "Communication", "Feedback", "Receiving"], c: 2 },
+    { q: "As regard nonverbal communication advantages which is correct?", o: ["Need words", "Do not need understanding or interpretation", "Use with deaf and mute persons", "Need high voice"], c: 2 },
+    { q: "The following is character of good receiver:", o: ["Aware", "Interested willing to accept message", "Understand the value of message", "All the above"], c: 3 },
+    { q: "Criteria of effective nonverbal communicator include which of the following?", o: ["Use clear voice", "Establish eye contact with appropriate facial expression", "Relaxes", "2+3"], c: 3 },
+    { q: "Health education code of ethics is defined as..", o: ["Framework of shared values within which health education is practiced to", "Interaction between learners and clients", "Interaction between doctors", "Interaction between students"], c: 0 },
+    { q: "Which of the following is correct for good nonverbal communication?", o: ["Need good observation", "Good analysis", "Good interpretation", "All the above"], c: 3 },
+    { q: "Upward communication which is correct?", o: ["Nondirective", "From junior to senior", "Inform problem", "All the above"], c: 3 },
+    { q: "Which is correct for downward communication?", o: ["From senior to junior", "Nondirective", "From junior to senior", "Inform problem"], c: 0 },
+    { q: "Which is correct for lateral communication?", o: ["Between colleagues", "At the same level", "Share information to save time", "All the above"], c: 3 },
+    { q: "For good receiver, which is correct?", o: ["Should be aware", "Not listen well", "Neglect the subject", "Don't have interest"], c: 0 },
+    { q: "Which of the following are barriers for communication?", o: ["Have no interest", "Anxiety", "Impaired visual and auditory channel", "All the above"], c: 3 },
+    { q: "Which of the following are essentials for good communication?", o: ["Good atmosphere", "Comfortable setting", "Good light", "All the above"], c: 3 },
+    { q: "Effective communication require message should be", o: ["Hazy message", "Unclear message", "Irrelevant message", "Clear..concise, and accurate"], c: 3 },
+    { q: "Which of the following is considered correct for body language in communication?", o: ["Can use touch", "Cannot use eye contact", "Not important in communication", "Irrelevant"], c: 0 },
+    { q: "Which of the following is true for a student?", o: ["He is sender", "He is receiver", "He is teacher", "He cannot give feedback"], c: 1 },
+    { q: "....is basic component of human relationship.", o: ["Education", "Communication", "Teaching", "Learning"], c: 1 },
+    { q: "Which of the following is correct for teacher?", o: ["He is good sender", "He is receiver", "He is learner", "He is patient"], c: 0 },
+    { q: "What is the responsibility of health education?", o: ["To meet the challenges of the new millennium", "Has no role", "Has minimal role in maintain health", "Cannot encourage his team"], c: 0 },
+    { q: "Which of the following are ways and methods of health education?", o: ["Direct methods only", "Indirect methods only", "Direct and indirect methods", "Mass media"], c: 2 },
+    { q: "What are the levels of health education?", o: ["Individual approach", "Group approach", "General approach", "All the above"], c: 3 },
+    { q: "Which are advantages of individual approach?", o: ["Flexibility", "Promote opportunity", "Building up motivation", "All the above"], c: 3 },
+    { q: "Which is correct for lateral communication?", o: ["Between colleagues", "From seniors", "From juniors", "From seniors to juniors"], c: 0 },
+    { q: "For good sender which is correct?", o: ["Should speak at the level of audience", "Not listen well", "Neglect the subject", "Do not have interest"], c: 0 },
+    { q: "Which of the following are disadvantages of individual health education?", o: ["High cost of teaching team", "Lack of sharing between team", "1+2", "Low cost"], c: 2 },
+    { q: "Which of the following are essentials for good communication?", o: ["Good atmosphere", "Comfortable setting", "Good light", "All the above"], c: 3 },
+    { q: "Small group teaching includes", o: ["2-5 individuals", "6-30 individuals", "40 individuals", "60 individuals"], c: 0 },
+    { q: "Medium sized group include:", o: ["2-5 individuals", "6-30 individuals", "40 individuals", "60 individuals"], c: 1 },
+    { q: "Which of the following is true for large group teaching?", o: ["Economic", "Foster positive attitude of development", "Mass media", "All the above"], c: 3 },
+    { q: "Prenatal care consider is", o: ["Small size group of health education", "Medim sized group", "Large size group", "Learning"], c: 1 }, 
+    { q: "Which of the following is correct for individual approach?", o: ["Home visit", "Personal contact", "Personal letters", "All the above"], c: 3 },
+    { q: "Group approach of health education include", o: ["Lectures", "Conferences", "Work shops", "All the above"], c: 3 },
+    { q: "Which of the following is correct for mass approach of health education?", o: ["Mass media", "Television", "Radio", "All the above"], c: 3 },
+    { q: "Which is correct for individual health education approach advantages?", o: ["Active learner role which build up motivation", "low cost of staff time", "No Flexibility", "No sharing between team"], c: 0 },
+    { q: ".......defined as two way process involving passing messages to and from between sender and receiver?", o: ["Ethics", "Communication", "Learning", "Teaching"], c: 1 },
+    { q: "Health education should start from", o: ["Complex to simple", "Simple to complex", "Any point as his desire", "More difficult point"], c: 1 },
+    { q: "Goals of health education include which of the following?", o: ["To reduce the risk of preventable diseases", "Can not identify the community needs", "Do not help people to make decisions about their health", "Irrelevant to community needs"], c: 0 },
+    { q: "Which of the following are considered_barriers of messages in communication?", o: ["Difficult and irrelevant messages", "Very easy messages", "clear messages", "Complete messages"], c: 0 },
+    { q: "For uncomfortable settings which of the following is correct?", o: ["Irrelevant in communication process", "Are not essentials for communication", "Are barriers of communication", "Receiver can hear and concentrate with the sender"], c: 2 },
+    { q: "Health educator defined as", o: ["The one who cannot identify community needs", "The one who adopt unhealthy behaviors", "Is the learner", "The one who promotes maintains and improves individual and community health"], c: 3 },
+    { q: "Which of the following are considered correct for the role of the health educator?", o: ["Planning health education program", "Can not develop social marketing", "Can not design health education program", "Cannot implement health education program"], c: 0 },
+    { q: "Which of the following is not correct for sources of motivation?", o: ["Behavioral", "social", "Cognitive, affective and conative", "Socioeconomic"], c: 3 },
+    { q: "As regard rules of motivation which of the following is correct?", o: ["Do not finish what you start", "Do not socialize with other of similar interest", "Take risk and set a major goal", "Do not learn how to learn"], c: 2 },
+    { q: "As regard physical teaching learning atmosphere should be", o: ["Uncomfortable settings", "Good ventilation, air conditioning and suitable light", "Bad light", "Narrow distances between desks"], c: 1 },
+    { q: "Which of the following is not a character of educational objectives?", o: ["Relevant", "Irrelevant", "Observable", "Measurable"], c: 1 },
+    { q: "Which of the following is ideal learning definition?", o: ["The process, the end result of which is relatively permanent changes of learner's behavior capability", "Interaction between learners and teachers without changes in the learner's behavior", "Interaction between clients", "Non change process in learner's behaviors"], c: 0 },
+    { q: "....is considered as a barrier of communication.", o: ["Proper channel", "Improper channel", "Good channel", "Relevant channel"], c: 1 },
+    { q: "Group approach method of education include which of the following?", o: ["Television", "Home visit", "Lecture", "Internet"], c: 2 },
+    { q: "Group approach of health education include which of the following?", o: ["Internet", "Lectures, workshops.seminars", "Hom visit", "Television"], c: 1 },
+    { q: "Which is correct for essentials of communication?", o: ["Do not mutter in angers", "Go to the conclusion", "Interrupt the speaker", "Use medical terminology difficult to be understand"], c: 0 },
+    { q: "Which is correct for barriers of communication?", o: ["Go to conclusion", "Don't matter in anger", "Interrupt the speaker", "All the above"], c: 3 },
+    { q: "As regard use of medical terminology difficult to be understanded considered?", o: ["Essentials of communication", "Barriers of communication", "Relevant to communication", "Irrelevant to communication"], c: 1 },
+    { q: "Which is correct for barriers of communication?", o: ["Lack of privacy", "Noise", "Over crowding", "All the above"], c: 3 },
+    { q: "Which is correct for motivation?", o: ["Develop love to learn", "Overcome barriers", "Fear is not a motivator", "All the above"], c: 3 },
+    { q: "Which is correct for individual health education approach advantages?", o: ["Active learner role which build up motivation", "Low cost of staff time", "No Flexibility", "No coordination with other teams"], c: 0 },
+    { q: "Factors affecting motivation includes:", o: ["Teacher", "Learner", "Environment", "All the above"], c: 3 },
+    { q: "Role of teacher in motivation is:", o: ["Discourages his team", "Create worm learning atmosphere", "Depress his team", "Focus on faults and mistake"], c: 1 },
+    { q: "Essentials of communication are.", o: ["Do not jump to the conclusion", "Jumps to conclusion", "React instantly in anger", "Interrupt the speakers"], c: 0 },
+    { q: "Which of the following are role of environment in motivation?", o: ["Focus student attention", "Distract the student", "Has no role", "Neglected role"], c: 0 },
+    { q: "Motivation develops:", o: ["Learn to love", "Seek new opportunities", "Barriers", "1+2"], c: 3 },
+    { q: "Health educator defined as", o: ["The one who can identify community needs", "The one who adopt unhealthy behaviors", "Is the learner", "The one who cannot promotes community health"], c: 0 },
+    { q: "Which of the following are considered not correct for the role of the health educator?", o: ["Planning health education program", "develop social marketing", "design health education program", "Cannot implement health education program"], c: 3 },
+    { q: "Which of the following is not correct for good senders?", o: ["Speak well", "Speak at the level of student", "Know the subject well", "No interest to subject"], c: 3 },
+    { q: "As regard rules of motivation which of the following is correct?", o: ["Finish what you start", "Socialize with other of similar interest", "Take risk and set a major goal", "All the above"], c: 3 },
+    { q: "As regard physical teaching learning atmosphere should be", o: ["comfortable settings", "Good ventilation air conditioning", "Good light", "All the above"], c: 3 },
+    { q: "Which of the following is a character of educational objectives?", o: ["Relevant", "Irrelevant", "Not observable", "Not measurable"], c: 0 },
+    { q: "Which of the following is ideal learning definition?", o: ["The process, the end result of which is relatively permanent changes of learner's behavior capability", "Interaction between learners and teachers without changes in the learner's behavior", "Interaction between clients", "Non change process in learner's behaviors"], c: 0 },
+    { q: ".....is considered as a barrier of communication.", o: ["Proper channel", "Inappropriate channel", "Good channel", "Relevant channel"], c: 1 },
+    { q: "Group approach method of education include which of the following?", o: ["Television", "Home visit", "Lecture, conferences", "Radio"], c: 2 },
+    { q: "Group approach of health education include which of the following?", o: ["Internet", "workshops, seminars", "personal contact", "Television"], c: 1 },
+    { q: "Which is correct for essentials of communication?", o: ["Mutter in angers", "Do not go to the conclusion", "Interrupt the speaker", "Use medical terminology difficult to be understand"], c: 1 },
+    { q: "Which is correct for barriers of communication?", o: ["Go to conclusion", "Matter in anger", "Interrupt the speaker", "All the above"], c: 3 },
+    { q: "As regard use of medical terminology difficult to be understanded considered?", o: ["Essentials of communication", "Barriers of communication", "Relevant to communication", "Irrelevant to communications"], c: 1 },
+    { q: "Which is correct for barriers of communication?", o: ["Lack of privacy", "Noise", "Uncomfortable setting", "All the above"], c: 3 },
+    { q: "Which is correct for motivation?", o: ["Develop love to learn", "Can not overcome barriers", "Fear is not a motivator", "1+3"], c: 3 },
+    { q: "As regards touch is", o: ["Verbal communication", "Barrier of communication", "Essential for verbal communication", "Nonverbal communication"], c: 3 },
+    { q: "Which of the following is a character nonverbal speech ?", o: ["Eye to eye contact", "Reliable", "Use with deaf patient", "All the above"], c: 3 },
+    { q: "Which of the following is ideal for deaf and mute communication?", o: ["Nonverbal communication", "Verbal communication", "Upward communication", "Downward communication"], c: 0 },
+    { q: "....is considered as a barrier of communication.", o: ["Easy speech", "Inapropriate channel", "Good channel", "Relevant channel"], c: 1 },
+    { q: "Mass approach method of education include which of the following?", o: ["Television", "Videos", "Radio", "All the above"], c: 3 },
+    { q: "Good understanding and proper analysis is requirement of", o: ["Verbal communication", "Nonverbal communication", "Downward communication", "Upward communication"], c: 1 },
+    { q: "Which is correct for emotions?", o: ["Expressed in eye contact", "Express in touch", "Express in body language", "All the above"], c: 3 },
+    { q: "Which is correct for barriers of communication?", o: ["Go to conclusion", "Matter in anger", "Interrupt the speaker", "All the above"], c: 3 }
+];
+
+const tf = [
+    { q: "Barrier of communication related to the sender is lack of interest.", o: ["True", "False"], c: 0 },
+    { q: "Making inappropriate use of medical terminology is considered as a barrier of communication", o: ["True", "False"], c: 0 },
+    { q: "Nonverbal communication uses words.", o: ["True", "False"], c: 1 },
+    { q: "Proper questioning is a barrier of communication", o: ["True", "False"], c: 1 },
+    { q: "Motivation is external force.", o: ["True", "False"], c: 1 },
+    { q: "Anxiety is barrier of communication.", o: ["True", "False"], c: 0 },
+    { q: "Improper channel of communication is a barrier of communication channel.", o: ["True", "False"], c: 0 },
+    { q: "Do not react instantly in anger is essential of good communication.", o: ["True", "False"], c: 0 },
+    { q: "Nonverbal communication is more reliable than verbal.", o: ["True", "False"], c: 0 },
+    { q: "Downward communication is from senior to junior", o: ["True", "False"], c: 0 },
+    { q: "Person has good conscious control", o: ["True", "False"], c: 1 },
+    { q: "Nonverbal communication gives direct question", o: ["True", "False"], c: 1 },
+    { q: "Motivation is internal force start with dream", o: ["True", "False"], c: 0 },
+    { q: "Body language is considered nonverbal communication", o: ["True", "False"], c: 0 },
+    { q: "Touch is considered verbal communication", o: ["True", "False"], c: 1 },
+    { q: "Touch is nonverbal communication", o: ["True", "False"], c: 0 },
+    { q: "Verbal communication uses words and voice", o: ["True", "False"], c: 0 },
+    { q: "Barriers of communication is uncomfortable sitting", o: ["True", "False"], c: 0 },
+    { q: "Good light consider essential for communication", o: ["True", "False"], c: 0 },
+    { q: "Teacher is sender", o: ["True", "False"], c: 0 },
+    { q: "Student is receiver", o: ["True", "False"], c: 0 },
+    { q: "Message should be clear and meaningful", o: ["True", "False"], c: 0 },
+    { q: "Unrelevant message is barrier of communication", o: ["True", "False"], c: 0 },
+    { q: "Communication is basic component of human relationship", o: ["True", "False"], c: 0 },
+    { q: "Nonverbal communication represent 90% of communication", o: ["True", "False"], c: 0 },
+    { q: "Nonverbal communication represent 10% of communication", o: ["True", "False"], c: 1 },
+    { q: "Nonverbal communication needs good observation and analysis", o: ["True", "False"], c: 0 },
+    { q: "Good communicator recognize the clients needs", o: ["True", "False"], c: 0 },
+    { q: "Important communication brings patient satisfaction", o: ["True", "False"], c: 0 },
+    { q: "Good communication decreases the medicolegal consequences", o: ["True", "False"], c: 0 },
+    { q: "Good communicator can get adequate electronic and written records", o: ["True", "False"], c: 0 },
+    { q: "Receiver is the person to home message is directed", o: ["True", "False"], c: 0 },
+    { q: "Sender is the person initiating the conversation", o: ["True", "False"], c: 0 },
+    { q: "Verbal communication needs active listening", o: ["True", "False"], c: 0 },
+    { q: "Take risk and set a major goal is base of motivation", o: ["True", "False"], c: 0 },
+    { q: "Health education help people to make decision about their health", o: ["True", "False"], c: 0 },
+    { q: "Major goal of health education is to prevent chronic preventable disease", o: ["True", "False"], c: 0 },
+    { q: "As regard rules of motivation, learn how to learn", o: ["True", "False"], c: 0 },
+    { q: "As regards rules of motivation socialize with other of the same interest", o: ["True", "False"], c: 0 },
+    { q: "Put major goals and take risk to motivate", o: ["True", "False"], c: 0 },
+    { q: "Bad light is bad for educational learning", o: ["True", "False"], c: 0 },
+    { q: "Take risk to achieve major goals is not a motivator", o: ["True", "False"], c: 1 },
+    { q: "Educational objectives should not be measurable", o: ["True", "False"], c: 1 },
+    { q: "Sources of motivation are social and behavioral", o: ["True", "False"], c: 0 },
+    { q: "Health educator cannot design health programs", o: ["True", "False"], c: 1 },
+    { q: "Health educators improve community health", o: ["True", "False"], c: 0 },
+    { q: "Do not go to the conclusion is essential for good communication", o: ["True", "False"], c: 0 },
+    { q: "Do not interrupt the speakers is essential for good communication", o: ["True", "False"], c: 0 },
+    { q: "React instantly in anger", o: ["True", "False"], c: 1 },
+    { q: "Do not react instantly in anger", o: ["True", "False"], c: 0 }
+];
+
+const allQ = [...mcq, ...tf];
+let score = 0, answered = 0;
+
+function build() {
+    const container = document.getElementById("main-container");
+    document.getElementById("total-qs").innerText = allQ.length;
+    allQ.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "quiz-card";
+        card.innerHTML = `<div class="q-number-badge">${i+1}</div>
+            <div class="q-box"><span class="question-en">${item.q}</span><span class="question-ar" id="q-ar-${i}"></span></div>
+            <div class="options-list" id="opt-box-${i}"></div>`;
+        container.appendChild(card);
+        const box = document.getElementById(`opt-box-${i}`);
+        item.o.forEach((opt, j) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerHTML = `<span class="opt-en">${opt}</span><span class="opt-ar" id="o-ar-${i}-${j}"></span>`;
+            btn.onclick = () => check(i, j, btn);
+            box.appendChild(btn);
+        });
+    });
+}
+
+async function translateText(text) {
+    if(!text || text === "True" || text === "False") return text;
+    try {
+        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=${encodeURI(text)}`);
+        const data = await res.json();
+        return data[0][0][0];
+    } catch (e) { return ""; }
+}
+
+async function translateAll() {
+    const btn = document.querySelector('.translate-all-btn');
+    btn.innerText = "جاري الترجمة... انتظر قليلاً";
+    btn.disabled = true;
+    for(let i=0; i<allQ.length; i++) {
+        document.getElementById(`q-ar-${i}`).innerText = await translateText(allQ[i].q);
+        for(let j=0; j<allQ[i].o.length; j++) {
+            const t = await translateText(allQ[i].o[j]);
+            if(t !== allQ[i].o[j]) document.getElementById(`o-ar-${i}-${j}`).innerText = t;
+        }
+        if(i % 10 === 0) await new Promise(r => setTimeout(r, 100));
+    }
+    btn.innerText = "تمت الترجمة بنجاح ✅";
+}
+
+function check(qIdx, oIdx, btn) {
+    const box = document.getElementById(`opt-box-${qIdx}`);
+    const btns = box.querySelectorAll(".option-btn");
+    if(btns[0].disabled) return;
+    btns.forEach(b => b.disabled = true);
+    if(oIdx === allQ[qIdx].c) { btn.classList.add("correct"); score++; }
+    else { btn.classList.add("wrong"); btns[allQ[qIdx].c].classList.add("correct"); }
+    answered++;
+    document.getElementById("stat-answered").innerText = answered;
+    document.getElementById("stat-correct").innerText = score;
+    document.getElementById("stat-percent").innerText = Math.round((score/answered)*100) + "%";
+}
+
+window.onload = build;
+</script>
+</body>
+</html>
